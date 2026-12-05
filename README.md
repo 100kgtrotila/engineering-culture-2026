@@ -43,6 +43,7 @@ curl http://127.0.0.1:8000/health
 - `POST /items` — створити новий запис про витрату (`title`, `description`, `status`)
 - `GET /items/{item_id}` — отримати деталі однієї витрати за `item_id`
 - `PATCH /items/{item_id}` — частково оновити витрату (`title`, `description`, `status`)
+- `DELETE /items/{item_id}` — видалити витрату за `item_id` (`204 No Content`)
 
 ## Тести та перевірка коду
 
