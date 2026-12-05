@@ -39,7 +39,7 @@ curl http://127.0.0.1:8000/health
 ## Поточні ендпойнти API
 
 - `GET /health` — перевірка стану сервісу та його версії
-- `GET /items` — отримати список усіх зареєстрованих витрат
+- `GET /items` — отримати список витрат (підтримує `?status=new|in_progress|done` та `?sort=created_at|-created_at`)
 - `POST /items` — створити новий запис про витрату (`title`, `description`, `status`)
 - `GET /items/{item_id}` — отримати деталі однієї витрати за `item_id`
 - `PATCH /items/{item_id}` — частково оновити витрату (`title`, `description`, `status`)
