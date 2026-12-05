@@ -44,3 +44,24 @@ def test_update_missing_item_returns_404():
 
     response = client.patch("/items/999", json={"status": "done"})
     assert response.status_code == 404
+
+
+def test_delete_item_returns_204_and_removes_it():
+    storage.clear()
+
+    created = client.post("/items", json={"title": "Помилковий чек"}).json()
+    item_id = created["id"]
+
+    deleted = client.delete(f"/items/{item_id}")
+    assert deleted.status_code == 204
+    assert client.get("/items").json() == []
+
+
+def test_delete_missing_or_deleted_item_returns_404():
+    storage.clear()
+
+    created = client.post("/items", json={"title": "Дублікат"}).json()
+    item_id = created["id"]
+
+    assert client.delete(f"/items/{item_id}").status_code == 204
+    assert client.delete(f"/items/{item_id}").status_code == 404
