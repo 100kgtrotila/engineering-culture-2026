@@ -42,6 +42,7 @@ curl http://127.0.0.1:8000/health
 - `GET /items` — отримати список усіх зареєстрованих витрат
 - `POST /items` — створити новий запис про витрату (`title`, `description`, `status`)
 - `GET /items/{item_id}` — отримати деталі однієї витрати за `item_id`
+- `PATCH /items/{item_id}` — частково оновити витрату (`title`, `description`, `status`)
 
 ## Тести та перевірка коду
 
