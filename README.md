@@ -1,5 +1,7 @@
 # Трекер спільних витрат
 
+[![CI](https://github.com/100kgtrotila/engineering-culture-2026/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/100kgtrotila/engineering-culture-2026/actions/workflows/ci.yml)
+
 Веб-сервіс на FastAPI для фіксації та перегляду спільних витрат у невеликій групі — наприклад, під час спільної поїздки, оренди житла або організації події. Учасники можуть додавати записи про витрати, вказувати опис і статус розрахунку (`new`, `in_progress`, `done`), а також переглядати повний список або окремий запис за ідентифікатором.
 
 Сервіс зберігає дані у пам'яті процесу та надає HTTP API з автоматичною документацією OpenAPI.
@@ -53,7 +55,7 @@ make lint
 ```
 
 - `make test` запускає `pytest` для перевірки API та модулів сервісу.
-- `make lint` запускає `ruff check .` для статичної перевірки стилю та імпортів.
+- `make lint` запускає `ruff format --check .` і `ruff check .` для перевірки форматування, стилю та імпортів.
 
 ## Контракт Makefile
 
