@@ -4,6 +4,7 @@ BULK_QUANTITY = 10
 BULK_DISCOUNT_RATE = 0.05
 HIGH_CUSTOMER_DISCOUNT_THRESHOLD = 1000
 LOW_CUSTOMER_DISCOUNT_THRESHOLD = 500
+# У кожному рядку вказано тип клієнта, ставку для суми понад 1000 і ставку для суми понад 500.
 CUSTOMER_DISCOUNT_RATES = (
     ("regular", 0.10, 0.05),
     ("vip", 0.15, 0.10),
@@ -54,11 +55,11 @@ def _apply_customer_discount(total, customer_type):
     return total
 
 
-def _delivery_fee(total, region):
+def _delivery_fee(total_after_discounts, region):
     if region == "local":
         return 0
     if region == "national":
-        return 0 if total > DELIVERY_DISCOUNT_THRESHOLD else NATIONAL_DELIVERY_FEE
-    if total > DELIVERY_DISCOUNT_THRESHOLD:
+        return 0 if total_after_discounts > DELIVERY_DISCOUNT_THRESHOLD else NATIONAL_DELIVERY_FEE
+    if total_after_discounts > DELIVERY_DISCOUNT_THRESHOLD:
         return DISCOUNTED_INTERNATIONAL_DELIVERY_FEE
     return INTERNATIONAL_DELIVERY_FEE
