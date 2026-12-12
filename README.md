@@ -21,7 +21,7 @@
 ```bash
 git clone https://github.com/100kgtrotila/engineering-culture-2026.git
 cd engineering-culture-2026
-make run
+APP_ENV=local make run
 ```
 
 Перший запуск автоматично створить віртуальне оточення `.venv` і встановить залежності. Після старту сервіс доступний за адресою `http://127.0.0.1:8000`, а інтерактивна документація API — за адресою `http://127.0.0.1:8000/docs`.
@@ -35,13 +35,13 @@ curl http://127.0.0.1:8000/health
 Очікувана відповідь:
 
 ```json
-{"status":"ok","version":"0.1.0"}
+{"status":"ok","version":"0.1.1"}
 ```
 
 ## Запуск з релізу
 
 ```bash
-docker run --rm -p 8000:8000 ghcr.io/100kgtrotila/engineering-culture-2026:v0.1.0
+docker run --rm -p 8000:8000 -e APP_ENV=production ghcr.io/100kgtrotila/engineering-culture-2026:v0.1.1
 ```
 
 Перевірте стан сервісу на `http://127.0.0.1:8000/health`.
@@ -84,12 +84,12 @@ make lint
 cp .env.example .env
 ```
 
-Файл `.env` додано до `.gitignore` і не потрапляє в Git. Якщо змінна порожня або не задана, використовується значення за замовчуванням із `src/app/config.py`:
+Файл `.env` додано до `.gitignore` і не потрапляє в Git. Задайте `APP_ENV=local` у `.env` для локального запуску. Для інших змінних значення за замовчуванням наведено в таблиці.
 
 | Змінна | Призначення | Значення за замовчуванням |
 | :--- | :--- | :--- |
 | `APP_NAME` | Назва сервісу у заголовку OpenAPI та виводі при старті | `Starter Service` |
-| `APP_ENV` | Назва середовища запуску (`local`, `dev`, `prod` тощо) | `local` |
+| `APP_ENV` | Назва середовища запуску (`local`, `dev`, `production` тощо) | Обов'язкова |
 | `APP_HOST` | Хост, на якому слухає `uvicorn` | `127.0.0.1` |
 | `APP_PORT` | Порт, на якому слухає `uvicorn` | `8000` |
 | `APP_LOG_LEVEL` | Рівень логування сервера | `info` |
