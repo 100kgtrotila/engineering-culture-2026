@@ -54,6 +54,7 @@ docker run --rm -p 8000:8000 -e APP_ENV=production ghcr.io/100kgtrotila/engineer
 - `GET /items/{item_id}` — отримати деталі однієї витрати за `item_id`
 - `PATCH /items/{item_id}` — частково оновити витрату (`title`, `description`, `status`)
 - `DELETE /items/{item_id}` — видалити витрату за `item_id` (`204 No Content`)
+- `GET /summary` — текстове зведення записів (потребує заголовка `X-Internal-Key`)
 
 ## Тести та перевірка коду
 
@@ -94,6 +95,7 @@ cp .env.example .env
 | `APP_PORT` | Порт, на якому слухає `uvicorn` | `8000` |
 | `APP_LOG_LEVEL` | Рівень логування сервера | `info` |
 | `APP_RELOAD` | Автоперезавантаження при зміні коду (`1`/`true`/`yes` або `0`) | `0` |
+| `INTERNAL_API_KEY` | Ключ доступу до `GET /summary` у заголовку `X-Internal-Key` (порожній — вимкнено, `503`) | Порожній |
 
 ## Поточні обмеження сервісу
 
