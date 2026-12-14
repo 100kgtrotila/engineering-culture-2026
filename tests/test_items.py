@@ -65,3 +65,21 @@ def test_delete_missing_or_deleted_item_returns_404():
 
     assert client.delete(f"/items/{item_id}").status_code == 204
     assert client.delete(f"/items/{item_id}").status_code == 404
+
+
+def test_create_item_rejects_oversized_description():
+    storage.clear()
+
+    ok = client.post("/items", json={"title": "Довгий чек", "description": "x" * 2000})
+    assert ok.status_code == 201
+
+    too_long = client.post("/items", json={"title": "Завеликий опис", "description": "x" * 2001})
+    assert too_long.status_code == 422
+
+
+def test_update_item_rejects_oversized_description():
+    storage.clear()
+
+    item_id = client.post("/items", json={"title": "Запис"}).json()["id"]
+    too_long = client.patch(f"/items/{item_id}", json={"description": "x" * 2001})
+    assert too_long.status_code == 422
