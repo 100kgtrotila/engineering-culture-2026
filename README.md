@@ -2,31 +2,42 @@
 
 [![CI](https://github.com/100kgtrotila/engineering-culture-2026/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/100kgtrotila/engineering-culture-2026/actions/workflows/ci.yml)
 
-Веб-сервіс на FastAPI для фіксації та перегляду спільних витрат у невеликій групі — наприклад, під час спільної поїздки, оренди житла або організації події. Учасники можуть додавати записи про витрати, вказувати опис і статус розрахунку (`new`, `in_progress`, `done`), а також переглядати повний список або окремий запис за ідентифікатором.
+## Призначення
 
-Сервіс зберігає дані у пам'яті процесу та надає HTTP API з автоматичною документацією OpenAPI.
+Веб-сервіс на FastAPI для фіксації та перегляду спільних витрат у невеликій групі — наприклад, під час спільної поїздки, оренди житла або організації події. Учасники можуть додавати записи про витрати, оновлювати й видаляти їх, фільтрувати за статусом (`new`, `in_progress`, `done`), сортувати за датою створення та отримувати службове текстове зведення. Дані зберігаються у пам'яті процесу, а HTTP API документується через OpenAPI.
+
+Поточні ендпойнти API:
+
+- `GET /health` — перевірка стану сервісу та його версії
+- `GET /items` — список витрат (`?status=new|in_progress|done`, `?sort=created_at|-created_at`)
+- `POST /items` — створення витрати (`title`, `description`, `status`)
+- `GET /items/{item_id}` — деталі витрати за `item_id`
+- `PATCH /items/{item_id}` — часткове оновлення витрати
+- `DELETE /items/{item_id}` — видалення витрати (`204 No Content`)
+- `GET /summary` — текстове зведення записів (заголовок `X-Internal-Key`)
 
 ## Вимоги
 
-- Python 3.12 або новіший
+- Python `>= 3.12`
 - `make` (Linux / macOS / WSL / Git Bash)
-- Docker — для складання контейнерного образу через `make build`
+- Docker `>= 24` — для запуску контейнерного образу або `make build`
 
-Якщо локально не встановлено `make` або Python 3.12+, проєкт можна запустити у **GitHub Codespaces** (`Code → Codespaces → Create codespace on main`): оточення з Python, `make` і залежностями налаштовується автоматично.
+Альтернатива без локального встановлення: **GitHub Codespaces** (`Code → Codespaces → Create codespace on main`).
 
 ## Запуск
 
-Клонуйте репозиторій і запустіть сервіс однією командою:
+Локальний запуск на чистому клоні:
 
 ```bash
 git clone https://github.com/100kgtrotila/engineering-culture-2026.git
 cd engineering-culture-2026
+cp .env.example .env
 APP_ENV=local make run
 ```
 
-Перший запуск автоматично створить віртуальне оточення `.venv` і встановить залежності. Після старту сервіс доступний за адресою `http://127.0.0.1:8000`, а інтерактивна документація API — за адресою `http://127.0.0.1:8000/docs`.
+Перший запуск створює `.venv` і встановлює залежності. Сервіс доступний на `http://127.0.0.1:8000`, документація OpenAPI — на `http://127.0.0.1:8000/docs`.
 
-Перевірка працездатності в іншому вікні термінала:
+Перевірка працездатності:
 
 ```bash
 curl http://127.0.0.1:8000/health
@@ -38,67 +49,38 @@ curl http://127.0.0.1:8000/health
 {"status":"ok","version":"0.1.1"}
 ```
 
-## Запуск з релізу
+Запуск готового образу з релізу:
 
 ```bash
 docker run --rm -p 8000:8000 -e APP_ENV=production ghcr.io/100kgtrotila/engineering-culture-2026:v0.1.1
 ```
 
-Перевірте стан сервісу на `http://127.0.0.1:8000/health`.
+## Конфігурація
 
-## Поточні ендпойнти API
+Конфігурація читається зі змінних оточення у `src/app/config.py` і `src/app/summary.py`. Для локальної роботи скопіюйте `.env.example` у `.env` (файл `.env` додано до `.gitignore` і не потрапляє в Git). Без `APP_ENV` сервіс не стартує.
 
-- `GET /health` — перевірка стану сервісу та його версії
-- `GET /items` — отримати список витрат (підтримує `?status=new|in_progress|done` та `?sort=created_at|-created_at`)
-- `POST /items` — створити новий запис про витрату (`title`, `description`, `status`)
-- `GET /items/{item_id}` — отримати деталі однієї витрати за `item_id`
-- `PATCH /items/{item_id}` — частково оновити витрату (`title`, `description`, `status`)
-- `DELETE /items/{item_id}` — видалити витрату за `item_id` (`204 No Content`)
-- `GET /summary` — текстове зведення записів (потребує заголовка `X-Internal-Key`)
+| Змінна | Призначення | Значення за замовчуванням |
+| :--- | :--- | :--- |
+| `APP_NAME` | Назва сервісу в OpenAPI | `Starter Service` |
+| `APP_ENV` | Середовище запуску (`local`, `dev`, `production`) | Обов'язкова |
+| `APP_HOST` | Хост, на якому слухає `uvicorn` | `127.0.0.1` |
+| `APP_PORT` | Порт сервера | `8000` |
+| `APP_LOG_LEVEL` | Рівень логування | `info` |
+| `APP_RELOAD` | Автоперезавантаження (`1`/`true`/`yes` або `0`) | `0` |
+| `INTERNAL_API_KEY` | Ключ для `GET /summary` у заголовку `X-Internal-Key` (порожній — `503`) | Порожній |
 
-## Тести та перевірка коду
+## Тести
 
 ```bash
 make test
 make lint
 ```
 
-- `make test` запускає `pytest` для перевірки API та модулів сервісу.
-- `make lint` запускає `ruff format --check .` і `ruff check .` для перевірки форматування, стилю та імпортів.
+- `make test` запускає `pytest`; очікується зелений прогін усіх тестів API та `legacy/pricing.py` (`passed`, код виходу `0`).
+- `make lint` запускає `ruff format --check .` і `ruff check .` (код виходу `0`, без помилок стилю).
+- Контракт `Makefile`: `make lint`, `make test`, `make run`, `make build` (допоміжні: `make install`, `make clean`, `make help`).
 
-## Контракт Makefile
+## Документація
 
-У проєкті зафіксовані чотири базові цілі:
-
-- `make lint` — статичні перевірки коду
-- `make test` — запуск автотестів
-- `make run` — локальний запуск сервісу з автоперезавантаженням
-- `make build` — складання Docker-образу
-
-Допоміжні цілі: `make install`, `make clean`, `make help`.
-
-## Змінні оточення
-
-Конфігурація читається зі змінних оточення у `src/app/config.py`. Для локального запуску скопіюйте `.env.example` у `.env` і за потреби задайте потрібні значення:
-
-```bash
-cp .env.example .env
-```
-
-Файл `.env` додано до `.gitignore` і не потрапляє в Git. Задайте `APP_ENV=local` у `.env` для локального запуску. Для інших змінних значення за замовчуванням наведено в таблиці.
-
-| Змінна | Призначення | Значення за замовчуванням |
-| :--- | :--- | :--- |
-| `APP_NAME` | Назва сервісу у заголовку OpenAPI та виводі при старті | `Starter Service` |
-| `APP_ENV` | Назва середовища запуску (`local`, `dev`, `production` тощо) | Обов'язкова |
-| `APP_HOST` | Хост, на якому слухає `uvicorn` | `127.0.0.1` |
-| `APP_PORT` | Порт, на якому слухає `uvicorn` | `8000` |
-| `APP_LOG_LEVEL` | Рівень логування сервера | `info` |
-| `APP_RELOAD` | Автоперезавантаження при зміні коду (`1`/`true`/`yes` або `0`) | `0` |
-| `INTERNAL_API_KEY` | Ключ доступу до `GET /summary` у заголовку `X-Internal-Key` (порожній — вимкнено, `503`) | Порожній |
-
-## Поточні обмеження сервісу
-
-- Дані витрат зберігаються в пам'яті процесу та очищуються після перезапуску.
-- Логування в `src/app/main.py` реалізоване через `print`.
-- Авторизація та розширена валідація доступу відсутні.
+- Тека документації в репозиторії: [docs/](docs/) ([docs/index.md](docs/index.md), [docs/runbook.md](docs/runbook.md), [docs/security.md](docs/security.md), [docs/rollback.md](docs/rollback.md), [docs/ci.md](docs/ci.md), [docs/adr/](docs/adr/)).
+- Сайт документації (GitHub Pages): https://100kgtrotila.github.io/engineering-culture-2026/
