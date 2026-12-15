@@ -2,7 +2,7 @@
 
 ## Статус
 
-Accepted, 15.12.2026, TBD
+Accepted, 15.12.2026, https://github.com/100kgtrotila/engineering-culture-2026/pull/52
 
 ## Контекст
 
