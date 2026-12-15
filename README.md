@@ -20,14 +20,19 @@
 ## Вимоги
 
 - Python `>= 3.12`
-- `make` (Linux / macOS / WSL / Git Bash)
+- `make` (Linux / macOS / WSL; на Windows — або WSL / GitHub Codespaces для команд `Makefile`, або прямий запуск через PowerShell без `make`)
 - Docker `>= 24` — для запуску контейнерного образу або `make build`
 
-Альтернатива без локального встановлення: **GitHub Codespaces** (`Code → Codespaces → Create codespace on main`).
+Перед запуском перевірте наявність інструментів:
+
+```bash
+python --version   # або python3 --version (потрібно >= 3.12)
+make --version     # якщо make не знайдено на Windows, див. блок PowerShell або Codespaces нижче
+```
 
 ## Запуск
 
-Локальний запуск на чистому клоні:
+### Варіант 1. Linux / macOS / WSL (через `Makefile`)
 
 ```bash
 git clone https://github.com/100kgtrotila/engineering-culture-2026.git
@@ -38,7 +43,25 @@ APP_ENV=local make run
 
 Перший запуск створює `.venv` і встановлює залежності. Сервіс доступний на `http://127.0.0.1:8000`, документація OpenAPI — на `http://127.0.0.1:8000/docs`.
 
-Перевірка працездатності:
+### Варіант 2. Windows PowerShell (без `make`)
+
+```powershell
+git clone https://github.com/100kgtrotila/engineering-culture-2026.git
+cd engineering-culture-2026
+Copy-Item .env.example .env
+python -m venv .venv
+.venv\Scripts\pip install -e ".[dev]"
+$env:APP_ENV = "local"
+.venv\Scripts\python -m app
+```
+
+### Варіант 3. GitHub Codespaces (у браузері, нічого не встановлюючи)
+
+1. На сторінці репозиторію натисніть **Code → Codespaces → Create codespace on main**.
+2. У терміналі Codespaces виконайте `cp .env.example .env && APP_ENV=local make run`.
+3. На вкладці **Ports** відкрийте переадресований порт `8000` (або в другому терміналі виконайте перевірку нижче).
+
+Перевірка працездатності в іншому терміналі:
 
 ```bash
 curl http://127.0.0.1:8000/health
@@ -50,7 +73,7 @@ curl http://127.0.0.1:8000/health
 {"status":"ok","version":"0.1.1"}
 ```
 
-Запуск готового образу з релізу:
+### Запуск готового образу з релізу
 
 ```bash
 docker run --rm -p 8000:8000 -e APP_ENV=production ghcr.io/100kgtrotila/engineering-culture-2026:v0.1.1
@@ -77,11 +100,19 @@ make test
 make lint
 ```
 
+На Windows без `make` (після створення `.venv` із варіанта 2):
+
+```powershell
+.venv\Scripts\python -m pytest
+.venv\Scripts\python -m ruff format --check .
+.venv\Scripts\python -m ruff check .
+```
+
 - `make test` запускає `pytest`; очікується зелений прогін усіх тестів API та `legacy/pricing.py` (`passed`, код виходу `0`).
 - `make lint` запускає `ruff format --check .` і `ruff check .` (код виходу `0`, без помилок стилю).
 - Контракт `Makefile`: `make lint`, `make test`, `make run`, `make build` (допоміжні: `make install`, `make clean`, `make help`).
 
 ## Документація
 
-- Тека документації в репозиторії: [docs/](docs/) ([docs/index.md](docs/index.md), [docs/runbook.md](docs/runbook.md), [docs/security.md](docs/security.md), [docs/rollback.md](docs/rollback.md), [docs/ci.md](docs/ci.md), [docs/adr/](docs/adr/)).
+- Тека документації в репозиторії: [docs/](docs/) ([docs/index.md](docs/index.md), [docs/runbook.md](docs/runbook.md), [docs/slo.md](docs/slo.md), [docs/security.md](docs/security.md), [docs/onboarding.md](docs/onboarding.md), [docs/rollback.md](docs/rollback.md), [docs/ci.md](docs/ci.md), [docs/adr/](docs/adr/)).
 - Сайт документації (GitHub Pages): https://100kgtrotila.github.io/engineering-culture-2026/
