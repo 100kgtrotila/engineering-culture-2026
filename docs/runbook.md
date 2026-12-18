@@ -53,3 +53,17 @@ docker logs -f --tail 100 expenses
 ```bash
 docker rm -f expenses && docker run -d --name expenses -p 8000:8000 -e APP_ENV=production ghcr.io/100kgtrotila/engineering-culture-2026:v0.1.0
 ```
+
+## Інцидент: GET /items віддає 500
+
+Якщо частка 5xx зростає, перевірте логи й клас винятку. Ось команди для локального сервісу, що пише лог у файл:
+
+```bash
+grep '"status": 500' service.log | tail -10
+curl -fsS http://127.0.0.1:8000/metrics
+python3 tools/healthcheck.py http://127.0.0.1:8000
+```
+
+При `ZeroDivisionError` у `archive.py` першою дією відключіть виклик `window.observe` у `storage.py` окремим fix-PR або відкотіть реліз за [rollback.md](rollback.md). Після перезапуску перевірте /health і виконайте `python3 tools/load.py --seconds 120`. У звіті не має бути 500.
+
+Деталі відтворення та причини описано у [постмортемі](postmortems/2026-12-18-archive-window.md).
