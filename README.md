@@ -10,7 +10,7 @@
 
 - `GET /health` — перевірка стану сервісу та його версії
 - `GET /metrics` — лічильники запитів, 5xx-помилок, розбивка за кодами та `duration_ms_p95`
-- `GET /items` — список витрат (`?status=new|in_progress|done`, `?sort=created_at|-created_at`)
+- `GET /items` — список витрат (`?status=new|in_progress|done`, `?sort=created_at|-created_at`, `?q=текст` — пошук у назві без урахування регістру)
 - `POST /items` — створення витрати (`title`, `description`, `status`)
 - `GET /items/{item_id}` — деталі витрати за `item_id`
 - `PATCH /items/{item_id}` — часткове оновлення витрати
