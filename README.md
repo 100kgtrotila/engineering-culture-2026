@@ -16,6 +16,8 @@
 - `PATCH /items/{item_id}` — часткове оновлення витрати
 - `DELETE /items/{item_id}` — видалення витрати (`204 No Content`)
 - `GET /summary` — текстове зведення записів (заголовок `X-Internal-Key`)
+- `GET /reports/summary` — кількість записів за статусами
+- `GET /reports/export.csv` — CSV зі списком записів; копія зберігається в `exports/`. Необов'язковий `filename` приймає лише ім'я CSV без шляху (наприклад, `report.csv`); недопустиме ім'я повертає `422`.
 
 ## Вимоги
 
