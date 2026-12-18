@@ -90,6 +90,7 @@ def get_metrics() -> dict[str, object]:
 def list_items(
     status: ItemStatus | None = None,
     sort: str = "created_at",
+    q: str = "",
 ) -> list[Item]:
     newest_first = sort.startswith("-")
     field = sort.lstrip("-")
@@ -98,6 +99,9 @@ def list_items(
     items = storage.list_all()
     if status is not None:
         items = [item for item in items if item.status == status]
+    if q:
+        query = q.casefold()
+        items = [item for item in items if query in item.title.casefold()]
     return sorted(items, key=lambda item: item.created_at, reverse=newest_first)
 
 
