@@ -2,11 +2,11 @@
 
 import csv
 import io
-import os
-from abc import ABC, abstractmethod
+import re
 from collections import Counter
+from pathlib import Path, PureWindowsPath
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, HTTPException, Response
 
 from app.models import Item
 from app.storage import storage
@@ -14,7 +14,7 @@ from app.storage import storage
 router = APIRouter(prefix="/reports")
 
 FIELDS = ("id", "title", "status", "created_at")
-EXPORT_DIR = "exports"
+EXPORT_DIR = Path("exports")
 
 
 def _as_row(item: Item) -> list[str]:
@@ -27,29 +27,8 @@ def build_csv(items: list[Item]) -> str:
     writer = csv.writer(buffer)
     writer.writerow(FIELDS)
     for item in items:
-        # write_row приймає список значень і екранує їх сам.
-        writer.write_row(_as_row(item))
+        writer.writerow(_as_row(item))
     return buffer.getvalue()
-
-
-class ReportFormatter(ABC):
-    @abstractmethod
-    def render(self, items: list[Item]) -> str: ...
-
-
-class CsvReportFormatter(ReportFormatter):
-    def render(self, items: list[Item]) -> str:
-        return build_csv(items)
-
-
-class ReportFormatterFactory:
-    _registry: dict[str, type[ReportFormatter]] = {"csv": CsvReportFormatter}
-
-    @classmethod
-    def create(cls, name: str = "csv") -> ReportFormatter:
-        if name not in cls._registry:
-            raise ValueError(f"Невідомий формат звіту: {name}")
-        return cls._registry[name]()
 
 
 @router.get("/summary")
@@ -60,8 +39,16 @@ def summary() -> dict[str, int]:
 @router.get("/export.csv")
 def export_csv(filename: str = "items.csv") -> Response:
     """Віддає CSV і лишає копію у теці експорту."""
-    content = ReportFormatterFactory.create("csv").render(storage.list_all())
-    os.makedirs(EXPORT_DIR, exist_ok=True)
-    with open(os.path.join(EXPORT_DIR, filename), "w", encoding="utf-8", newline="") as handle:
+    if not re.fullmatch(r"[\w.-]+\.csv", filename) or PureWindowsPath(filename).is_reserved():
+        raise HTTPException(status_code=422, detail="Укажіть безпечне ім'я файла CSV")
+
+    export_dir = EXPORT_DIR.resolve()
+    target = export_dir / filename
+    if target.is_symlink() or target.resolve().parent != export_dir:
+        raise HTTPException(status_code=422, detail="Файл має бути у теці експорту")
+
+    content = build_csv(storage.list_all())
+    export_dir.mkdir(parents=True, exist_ok=True)
+    with target.open("w", encoding="utf-8", newline="") as handle:
         handle.write(content)
     return Response(content=content, media_type="text/csv")

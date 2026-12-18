@@ -14,7 +14,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ ./src/
 
 # Сервісу достатньо прав непривілейованого користувача.
-RUN useradd --create-home --uid 1000 app
+RUN useradd --create-home --uid 1000 app \
+    && mkdir /app/exports \
+    && chown app:app /app/exports
 USER app
 
 # Використовуємо ту саму точку входу, що й make run.
