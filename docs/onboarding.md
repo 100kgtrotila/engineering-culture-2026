@@ -2,9 +2,13 @@
 
 ## Звіт, який написав я
 
-Проєкт: https://github.com/pavloSlovikovskyi/engineering-culture-2026_slovikovskyi
-Звіт: https://github.com/pavloSlovikovskyi/engineering-culture-2026_slovikovskyi/issues/36
-Час проходу: 6 хвилин.
+Запасний проєкт курсу: https://github.com/LyahovchukSergiy/sensor-log
+Звіт: https://github.com/LyahovchukSergiy/sensor-log/issues/26
+Час проходу: близько 1 хвилини (39 секунд). У чистому клоні перевірено встановлення залежностей, збірку та запуск контейнера, `/healthz` і `/readings`. Виявлено відсутній lockfile, неправильний порядок створення конфігурації та збірки, незадокументовану змінну токена і розбіжність портів. Після уточнення команд сервіс запустився.
+
+Попередня додаткова перевірка README одногрупника: https://github.com/pavloSlovikovskyi/engineering-culture-2026_slovikovskyi/issues/36 (6 хвилин).
+
+Оскільки таблиця ротації для ЛР8 недоступна, звіт для валідатора оформлено в запасному проєкті курсу.
 
 ## Зауваження про мій README
 

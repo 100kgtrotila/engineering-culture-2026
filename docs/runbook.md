@@ -19,7 +19,6 @@ docker run -d --name expenses -p 8000:8000 -e APP_ENV=production ghcr.io/100kgtr
 ```bash
 python3 tools/healthcheck.py http://127.0.0.1:8000
 curl -fsS http://127.0.0.1:8000/health
-curl -fsS http://127.0.0.1:8000/metrics
 ```
 
 Очікуваний вивід `/health`:
@@ -28,9 +27,17 @@ curl -fsS http://127.0.0.1:8000/metrics
 {"status":"ok","version":"0.1.1"}
 ```
 
+Для локального сервісу з актуального `main` додатково доступні метрики:
+
+```bash
+curl -fsS http://127.0.0.1:8000/metrics
+```
+
+Опублікований образ `v0.1.1` відповідає стану ЛР6. Метрики та структуроване логування з'явилися в ЛР9, тому для їх перевірки запустіть актуальний код локально або зберіть локальний образ командою `make build`.
+
 ## Де логи
 
-Сервіс пише структуровані однорядкові JSON-логи в `stdout` (поля `ts`, `level`, `event`, `request_id`, `method`, `path`, `status`, `duration_ms`; access-лог `uvicorn` вимкнений).
+Сервіс з актуального `main` пише структуровані однорядкові JSON-логи в `stdout` (поля `ts`, `level`, `event`, `request_id`, `method`, `path`, `status`, `duration_ms`; access-лог `uvicorn` вимкнений). Для релізного образу `v0.1.1` Docker показує логи версії ЛР6.
 
 Локальний запуск із записом у файл і пошуком помилок:
 

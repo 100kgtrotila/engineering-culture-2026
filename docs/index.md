@@ -11,3 +11,8 @@
 - [ADR 0001](adr/0001-code-style.md) — стиль коду і форматування
 - [ADR 0002](adr/0002-pricing-refactoring.md) — рефакторинг `legacy/pricing.py`
 - [ADR 0003](adr/0003-internal-api-key-in-env.md) — зберігання `INTERNAL_API_KEY` в оточенні
+- [Постмортем інциденту з archive window](postmortems/2026-12-18-archive-window.md) — розбір інциденту та відновлення
+- [AI-рев'ю](ai-review.md) — знахідки, докази та виправлення
+- [Журнал AI](ai-log/2026-12-18-title-search.md) — використання асистента під час реалізації пошуку
+- [Метрики DORA](metrics.md) — показники історії репозиторію
+- [Ретроспектива](retro.md) — висновки й конкретні зміни процесу
